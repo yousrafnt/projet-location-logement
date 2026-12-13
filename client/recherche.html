@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rechercher un logement</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="menu">
+    <strong>Location de logements</strong>
+    <a href="recherche.html" aria-current="page">Rechercher</a>
+    <a href="dispos.html">Mes disponibilités (hôte)</a>
+  </header>
+  <main>
+    <h1>Rechercher un logement</h1>
+
+    <form id="form" class="panneau">
+      <div class="grille">
+        <label>Arrivée <input type="date" name="debut" required></label>
+        <label>Départ <input type="date" name="fin" required></label>
+        <label>Voyageurs <input type="number" name="voyageurs" min="1" max="50" value="2"></label>
+        <label>Ville <input type="text" name="ville" placeholder="Paris" autocomplete="off"></label>
+        <label>Type
+          <select name="type">
+            <option value="">Tous</option>
+            <option value="studio">Studio</option>
+            <option value="appartement">Appartement</option>
+            <option value="maison">Maison</option>
+            <option value="villa">Villa</option>
+          </select>
+        </label>
+        <label>Prix max par nuit (€) <input type="number" name="prix_max" min="0" step="10"></label>
+        <label>Trier par
+          <select name="tri">
+            <option value="note_desc">Meilleures notes</option>
+            <option value="prix_asc">Prix croissant</option>
+            <option value="prix_desc">Prix décroissant</option>
+          </select>
+        </label>
+      </div>
+
+      <fieldset>
+        <legend>Autour de ma position</legend>
+        <div class="barre" style="margin-top:0">
+          <button type="button" class="secondaire" id="position">Utiliser ma position</button>
+          <label>Rayon
+            <select name="rayon_km">
+              <option>5</option><option selected>10</option><option>25</option><option>50</option>
+            </select>
+          </label>
+          <span id="infoPosition" class="msg" style="margin:0"></span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Conditions</legend>
+        <div class="cases">
+          <label><input type="checkbox" name="animaux" value="1"> Animaux acceptés</label>
+          <label><input type="checkbox" name="pmr" value="1"> Accès PMR</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Équipements</legend>
+        <div class="cases" id="equipements"></div>
+      </fieldset>
+
+      <div class="barre">
+        <button type="submit">Rechercher</button>
+        <button type="reset" class="secondaire" id="reset">Réinitialiser</button>
+      </div>
+    </form>
+
+    <div id="message" class="msg" role="status" aria-live="polite"></div>
+    <section id="resultats" class="resultats" aria-label="Résultats"></section>
+    <div class="barre"><button id="plus" class="secondaire" hidden>Voir plus de logements</button></div>
+  </main>
+  <script src="app.js"></script>
+  <script src="recherche.js"></script>
+</body>
+</html>

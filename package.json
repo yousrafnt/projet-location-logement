@@ -1,0 +1,20 @@
+{
+  "name": "projet-location",
+  "version": "1.0.0",
+  "description": "Mini-projet MongoDB : location de logements",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/app.js",
+    "dev": "node --watch server/app.js",
+    "seed": "node seed/seed.js",
+    "indexes": "node seed/indexes.js",
+    "explain": "node scripts/explain.js",
+    "nettoyer": "node scripts/nettoyer-dispos.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mongodb": "^6.8.0"
+  }
+}

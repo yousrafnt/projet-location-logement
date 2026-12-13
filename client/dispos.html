@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mes disponibilités</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="menu">
+    <strong>Location de logements</strong>
+    <a href="recherche.html">Rechercher</a>
+    <a href="dispos.html" aria-current="page">Mes disponibilités (hôte)</a>
+  </header>
+  <main>
+    <h1>Disponibilités de mon logement</h1>
+
+    <div class="panneau">
+      <div class="grille">
+        <label>Hôte (provisoire, remplacé par la connexion) <select id="hote"></select></label>
+        <label>Logement <select id="logement"></select></label>
+      </div>
+    </div>
+
+    <div id="message" class="msg" role="status" aria-live="polite"></div>
+
+    <h2>Périodes disponibles</h2>
+    <div id="liste"></div>
+
+    <h2>Ajouter une période</h2>
+    <form id="formAjout" class="panneau">
+      <div class="grille">
+        <label>Du <input type="date" name="date_debut" required></label>
+        <label>Au <input type="date" name="date_fin" required></label>
+      </div>
+      <div class="barre"><button type="submit">Ajouter la période</button></div>
+    </form>
+
+    <h2>Rendre une plage indisponible</h2>
+    <form id="formRetrait" class="panneau">
+      <p style="margin-top:0;color:var(--doux)">Les périodes concernées sont raccourcies ou coupées en deux.</p>
+      <div class="grille">
+        <label>Du <input type="date" name="date_debut" required></label>
+        <label>Au <input type="date" name="date_fin" required></label>
+      </div>
+      <div class="barre"><button type="submit" class="danger">Retirer cette plage</button></div>
+    </form>
+  </main>
+  <script src="app.js"></script>
+  <script src="dispos.js"></script>
+</body>
+</html>
