@@ -19,7 +19,7 @@ function texte(v, nom, max = 60) {
   return v.trim();
 }
 function nombre(v, nom, min, max, entier = false) {
-  const t = texte(v, nom, 12);
+  const t = texte(v, nom, 30);
   if (t === undefined) return undefined;
   const n = Number(t);
   if (!Number.isFinite(n) || n < min || n > max || (entier && !Number.isInteger(n))) {

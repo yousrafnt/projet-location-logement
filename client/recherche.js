@@ -62,8 +62,7 @@ function parametres() {
   }
   const equip = f.getAll('equip');
   if (equip.length) p.set('equipements', equip.join(','));
-  if (position) { p.set('lat', position.lat); p.set('lng', position.lng); p.set('rayon_km', f.get('rayon_km')); }
-  p.set('page', page);
+if (position) { p.set('lat', position.lat.toFixed(5)); p.set('lng', position.lng.toFixed(5)); p.set('rayon_km', f.get('rayon_km')); }  p.set('page', page);
   return p;
 }
 
