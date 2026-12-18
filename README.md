@@ -1,7 +1,7 @@
 # Mini-projet MongoDB : location de logements
 
 Application web (Node.js + Express + MongoDB + HTML/JS) pour le sujet n°5.
-Ce dépôt contient l'ossature commune et **la partie de Yousra** (recherche par dates avec filtres, gestion des disponibilités côté hôte).
+Ce dépôt contient l'ossature commune, **la partie de Yousra** (recherche par dates avec filtres, gestion des disponibilités côté hôte) et **la partie d'Oumnia** (réserver, annuler, mes réservations, réservations d'un logement).
 
 ## 1. Ce qui est déjà fait / ce qu'il reste
 
@@ -11,7 +11,7 @@ Ce dépôt contient l'ossature commune et **la partie de Yousra** (recherche par
 | `server/routes/hotes.js`, `seed/seed.js` | Nesrine | **Stubs provisoires** : à remplacer par la vraie gestion des hôtes et logements |
 | `server/lib/dispos.js`, `server/lib/recherche.js`, `server/routes/recherche.js`, `server/routes/dispos.js`, `client/recherche.*`, `client/dispos.*` | **Yousra** | **Terminé** |
 | `server/routes/avis.js` | Mariam | À faire |
-| `server/routes/reservations.js` | Oumnia | À faire : utiliser `retirer()` et `ajouter()` de `server/lib/dispos.js` (voir section 6) |
+| `server/lib/reservations.js`, `server/routes/reservations.js`, `client/reserver.*`, `client/mes-reservations.*`, `client/reservations-logement.*`, `client/voyageur.js`, `seed/reservations.js`, `scripts/terminer-reservations.js` | **Oumnia** | **Terminé** (voir section 8 et `docs/partie_oumnia.md`) |
 
 ## 2. Mise en route (une seule fois, par chaque membre)
 
@@ -93,7 +93,7 @@ Points techniques à savoir expliquer à l'oral :
 - Les paramètres de recherche sont validés (pas d'injection NoSQL, `?type[$ne]=x` est refusé).
 - `npm run nettoyer` supprime les périodes entièrement passées (le tableau ne grossit pas).
 
-## 6. Pour Oumnia : brancher la réservation sur les disponibilités
+## 6. Réservation et disponibilités (fait : voir `server/lib/reservations.js`)
 
 ```js
 const { retirer, ajouter, couvre, parseDate, modifierDispos } = require('../lib/dispos');
@@ -123,3 +123,29 @@ npm run seed -- 50000     # beaucoup de logements, sinon la différence est invi
 npm run explain           # affiche COLLSCAN/IXSCAN, documents examinés et temps, sans puis avec index
 npm run seed              # revenir aux 30 logements pour la démo de l'interface
 ```
+
+## 8. Réservations (Oumnia)
+
+```bash
+npm run seed && npm run seed:reservations   # 20 voyageurs (n°101-120) + 60 réservations
+npm run terminer                            # passe les séjours finis en « terminee » (avis de Mariam)
+```
+
+| Page | Rôle |
+|---|---|
+| `reserver.html?id=4001&debut=2027-01-12&fin=2027-01-15&voyageurs=2` | Prix, disponibilité, bouton « Réserver » |
+| `mes-reservations.html` | Séjours du voyageur, bouton « Annuler » |
+| `reservations-logement.html` | Réservations reçues par un logement (côté hôte) |
+
+**Nesrine** : pour mettre le bouton « Réserver » sur la fiche `logement.html` :
+```html
+<div id="bloc-reservation"></div>
+<script src="voyageur.js"></script><script src="reserver.js"></script>
+<script>monterBlocReservation(document.getElementById('bloc-reservation'), { id_logement: 4001, debut, fin, voyageurs: 2 });</script>
+```
+
+**Mariam** : un avis n'est possible que si `reservations.statut === "terminee"` et `id_voyageur` correspond.
+
+**Safia** : remplacer les en-têtes provisoires `x-id-voyageur` / `x-id-hote` par la session, et le stub `GET /api/voyageurs` par vos routes.
+
+Les transactions demandent un *replica set* : c'est le cas sur Atlas (même M0), pas sur un MongoDB local lancé seul.

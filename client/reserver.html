@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Réserver un logement</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="menu">
+    <strong>Location de logements</strong>
+    <a href="recherche.html">Rechercher</a>
+    <a href="mes-reservations.html">Mes réservations</a>
+    <a href="dispos.html">Mes disponibilités (hôte)</a>
+    <a href="reservations-logement.html">Réservations reçues (hôte)</a>
+  </header>
+  <main>
+    <h1>Réserver un logement</h1>
+    <!-- Le bloc ci-dessous est construit par reserver.js. Nesrine peut l'intégrer
+         dans sa fiche logement.html avec monterBlocReservation(). -->
+    <div id="bloc-reservation"></div>
+  </main>
+  <script src="app.js"></script>
+  <script src="voyageur.js"></script>
+  <script src="reserver.js"></script>
+  <script>
+    const q = new URLSearchParams(location.search);
+    monterBlocReservation(document.getElementById('bloc-reservation'), {
+      id_logement: q.get('id') || '',
+      debut: q.get('debut') || '',
+      fin: q.get('fin') || '',
+      voyageurs: q.get('voyageurs') || '2',
+    });
+  </script>
+</body>
+</html>

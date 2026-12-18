@@ -55,3 +55,11 @@ td.actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .accueil a { color: var(--lagon); }
 @media (max-width: 40rem) { .carte { grid-template-columns: 1fr; } .carte .prix { grid-column: 1; grid-row: auto; text-align: left; } }
 @media (prefers-reduced-motion: no-preference) { button { transition: background .15s; } }
+/* Réservations (Oumnia) */
+.statut { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .85rem; font-weight: 600; border: 1px solid; }
+.statut-confirmee { color: var(--ok); border-color: var(--ok); background: #eaf5ee; }
+.statut-annulee { color: var(--erreur); border-color: var(--erreur); background: #fbeaea; }
+.statut-terminee { color: var(--doux); border-color: var(--ligne); background: #f4f7f8; }
+.resume-reservation { margin-top: 1rem; }
+.resume-reservation p { margin: .3rem 0; }
+button:disabled { opacity: .5; cursor: not-allowed; }
