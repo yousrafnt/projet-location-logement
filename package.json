@@ -10,7 +10,9 @@
     "indexes": "node seed/indexes.js",
     "explain": "node scripts/explain.js",
     "nettoyer": "node scripts/nettoyer-dispos.js",
-    "test": "node --test"
+    "test": "node --test",
+    "seed:reservations": "node seed/reservations.js",
+    "terminer": "node scripts/terminer-reservations.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

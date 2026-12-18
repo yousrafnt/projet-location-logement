@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mes réservations</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="menu">
+    <strong>Location de logements</strong>
+    <a href="recherche.html">Rechercher</a>
+    <a href="mes-reservations.html" aria-current="page">Mes réservations</a>
+    <a href="dispos.html">Mes disponibilités (hôte)</a>
+    <a href="reservations-logement.html">Réservations reçues (hôte)</a>
+  </header>
+  <main>
+    <h1>Mes réservations</h1>
+    <div class="panneau">
+      <div class="grille">
+        <label>Voyageur (provisoire, remplacé par la connexion) <select id="voyageur"></select></label>
+      </div>
+    </div>
+    <div id="message" class="msg" role="status" aria-live="polite"></div>
+    <div id="liste"></div>
+  </main>
+  <script src="app.js"></script>
+  <script src="voyageur.js"></script>
+  <script src="mes-reservations.js"></script>
+</body>
+</html>
