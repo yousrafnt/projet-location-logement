@@ -20,6 +20,7 @@ async function creerIndexes(db) {
   await db.collection('voyageurs').createIndex({ email: 1 }, { unique: true });
   await db.collection('voyageurs').createIndex({ pseudo: 1 }, { unique: true });
   await db.collection('hotes').createIndex({ email: 1 }, { unique: true });
+  await db.collection('hotes').createIndex({ pseudo: 1 }, { unique: true });
 }
 
 module.exports = { creerIndexes, creerIndexLogements };

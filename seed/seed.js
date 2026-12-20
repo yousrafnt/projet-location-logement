@@ -1,4 +1,4 @@
-// Données de test PROVISOIRES : 10 hôtes + des logements (Nesrine fournira les siens).
+// Données de test : 10 hôtes + des logements (Nesrine).
 // Lancer : npm run seed            -> 30 logements
 //          npm run seed -- 50000   -> beaucoup plus, pour la démo des index (explain)
 // ATTENTION : vide les collections hotes et logements avant d'insérer.
@@ -58,20 +58,21 @@ function logement(i, hotes) {
   const equipements = EQUIP.filter(() => rnd() < 0.5);
   if (i < 8 && !equipements.includes('wifi')) equipements.push('wifi');
   const nbAvis = entre(0, 40);
+  const superficie = entre(20, 250);
   return {
     _id: 4001 + i,
     id_hote: hote._id,
     hote: { pseudo: hote.pseudo },
-    annonce: { titre: `${type[0].toUpperCase() + type.slice(1)} à ${lieu.ville} n°${i + 1}`, description: 'Logement de test.' },
+    annonce: { titre: `${type[0].toUpperCase() + type.slice(1)} à ${lieu.ville} n°${i + 1}`, description: `${type[0].toUpperCase() + type.slice(1)} de ${superficie} m² à ${lieu.ville}, idéal pour ${nbV} voyageur${nbV > 1 ? 's' : ''}.` },
     type_logement: type,
     tarif_nuit: entre(40, 400),
-    superficie: entre(20, 250),
+    superficie,
     nb_chambres: Math.max(1, Math.round(nbV / 2)),
     nb_voyageurs_max: nbV,
     animaux_autorises: rnd() < 0.4,
     acces_pmr: rnd() < 0.3,
     equipements,
-    adresse: { ville: lieu.ville, code_postal: lieu.cp, pays: lieu.pays },
+    adresse: { rue: `${entre(1, 99)} rue de la Paix`, ville: lieu.ville, code_postal: lieu.cp, pays: lieu.pays },
     localisation: { type: 'Point', coordinates: [+(lieu.lng + (rnd() - 0.5) * 0.06).toFixed(5), +(lieu.lat + (rnd() - 0.5) * 0.06).toFixed(5)] },
     disponibilites: periodes(i),
     note_moyenne: nbAvis ? +(3 + rnd() * 2).toFixed(1) : null,
@@ -94,6 +95,8 @@ async function main() {
     for (let i = debut; i < Math.min(N, debut + 5000); i++) lot.push(logement(i, hotes));
     await db.collection('logements').insertMany(lot);
   }
+  // Compteur pour les nouveaux logements créés depuis l'interface (routes/hotes.js)
+  await db.collection('compteurs').updateOne({ _id: 'logements' }, { $set: { seq: 4000 + N } }, { upsert: true });
   console.log(`${hotes.length} hôtes et ${N} logements insérés.`);
 }
 
