@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon profil et mes logements</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="menu">
+    <strong>Location de logements</strong>
+    <a href="recherche.html">Rechercher</a>
+    <a href="hote.html" aria-current="page">Mes logements (hôte)</a>
+    <a href="dispos.html">Mes disponibilités (hôte)</a>
+  </header>
+  <main>
+    <h1>Mon profil et mes logements</h1>
+
+    <div class="panneau">
+      <label>Hôte (provisoire, remplacé par la connexion) <select id="hote"></select></label>
+    </div>
+    <div id="message" class="msg" role="status" aria-live="polite"></div>
+
+    <h2>Mon profil</h2>
+    <form id="formProfil" class="panneau">
+      <div class="grille">
+        <label>Prénom <input type="text" name="prenom" required maxlength="60"></label>
+        <label>Nom <input type="text" name="nom" required maxlength="60"></label>
+        <label>Pseudo <input type="text" name="pseudo" required minlength="3" maxlength="30"></label>
+      </div>
+      <p id="infoProfil" style="color:var(--doux)"></p>
+      <div class="barre"><button type="submit">Enregistrer le profil</button></div>
+    </form>
+
+    <h2>Mes logements</h2>
+    <div id="liste"></div>
+
+    <h2 id="titreForm">Publier un logement</h2>
+    <form id="formLogement" class="panneau">
+      <div class="grille">
+        <label>Titre de l’annonce <input type="text" name="titre" required minlength="3" maxlength="120"></label>
+        <label>Type
+          <select name="type_logement">
+            <option value="studio">Studio</option><option value="appartement">Appartement</option>
+            <option value="maison">Maison</option><option value="villa">Villa</option>
+          </select></label>
+        <label>Tarif par nuit (€) <input type="number" name="tarif_nuit" min="1" step="0.5" required></label>
+        <label>Superficie (m²) <input type="number" name="superficie" min="1" step="1" required></label>
+        <label>Chambres <input type="number" name="nb_chambres" min="0" step="1" required></label>
+        <label>Voyageurs max <input type="number" name="nb_voyageurs_max" min="1" max="50" step="1" required></label>
+      </div>
+      <label style="margin-top:.75rem">Description <textarea name="description" rows="3" maxlength="2000"></textarea></label>
+      <div class="grille" style="margin-top:.75rem">
+        <label>Rue <input type="text" name="rue" maxlength="150"></label>
+        <label>Ville <input type="text" name="ville" required maxlength="80"></label>
+        <label>Code postal <input type="text" name="code_postal" required maxlength="10"></label>
+        <label>Pays (code à 2 lettres) <input type="text" name="pays" required minlength="2" maxlength="2" value="FR"></label>
+        <label>Latitude <input type="number" name="latitude" min="-90" max="90" step="any" required></label>
+        <label>Longitude <input type="number" name="longitude" min="-180" max="180" step="any" required></label>
+      </div>
+      <fieldset><legend>Équipements</legend><div id="equipements" class="cases"></div></fieldset>
+      <div class="cases" style="margin-top:.75rem">
+        <label><input type="checkbox" name="animaux_autorises"> Animaux acceptés</label>
+        <label><input type="checkbox" name="acces_pmr"> Accès PMR</label>
+      </div>
+      <div class="barre">
+        <button type="submit" id="boutonForm">Publier le logement</button>
+        <button type="button" class="secondaire" id="annulerEdition" hidden>Annuler la modification</button>
+      </div>
+      <p style="color:var(--doux)">Après la publication, ajoutez des périodes sur la page « Mes disponibilités » : sans disponibilité, le logement n’apparaît pas dans les recherches.</p>
+    </form>
+  </main>
+  <script src="app.js"></script>
+  <script src="hote.js"></script>
+</body>
+</html>
