@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Avis sur un logement</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="menu">
+    <strong>Location de logements</strong>
+    <a href="recherche.html">Rechercher</a>
+    <a href="mes-reservations.html">Mes réservations</a>
+    <a href="avis.html" aria-current="page">Avis</a>
+    <a href="dispos.html">Mes disponibilités (hôte)</a>
+    <a href="reservations-logement.html">Réservations reçues (hôte)</a>
+</header>
+<main>
+    <h1>Avis sur un logement</h1>
+    <form class="panneau">
+        <label>N° du logement <input type="number" name="id" min="1" required></label>
+        <div class="barre"><button type="submit">Voir les avis</button></div>
+    </form>
+    <!-- Bloc construit par avis.js : Nesrine peut l'intégrer dans logement.html -->
+    <div id="bloc-avis"></div>
+</main>
+<script src="app.js"></script>
+<script src="voyageur.js"></script>
+<script src="avis.js"></script>
+<script>
+    const id = new URLSearchParams(location.search).get('id');
+    if (id) {
+        document.querySelector('input[name=id]').value = id;
+        monterBlocAvis(document.getElementById('bloc-avis'), { id_logement: id });
+    }
+</script>
+</body>
+</html>

@@ -63,3 +63,9 @@ td.actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .resume-reservation { margin-top: 1rem; }
 .resume-reservation p { margin: .3rem 0; }
 button:disabled { opacity: .5; cursor: not-allowed; }
+
+
+/* Avis (Mariam) */
+textarea { font: inherit; padding: .45rem .5rem; border: 1px solid var(--ligne); border-radius: 5px; color: var(--encre); }
+.avis { margin: 0; }
+.avis p { margin: .2rem 0; overflow-wrap: anywhere; }
