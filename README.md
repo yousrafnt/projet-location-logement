@@ -10,7 +10,7 @@ Ce dépôt contient l'ossature commune, **la partie de Yousra** (recherche par d
 | `server/db.js`, `server/app.js`, `seed/indexes.js`, `.env.example` | Safia | Ossature fournie, à adapter. Ajouter l'inscription / connexion |
 | `server/routes/hotes.js`, `seed/seed.js` | Nesrine | **Stubs provisoires** : à remplacer par la vraie gestion des hôtes et logements |
 | `server/lib/dispos.js`, `server/lib/recherche.js`, `server/routes/recherche.js`, `server/routes/dispos.js`, `client/recherche.*`, `client/dispos.*` | **Yousra** | **Terminé** |
-| `server/routes/avis.js` | Mariam | À faire |
+| `server/lib/avis.js`, `server/routes/avis.js`, `client/avis.*`, `seed/avis.js` | **Mariam** | **Terminé, à tester sur Atlas** (voir `docs/partie_mariam.md`) |
 | `server/lib/reservations.js`, `server/routes/reservations.js`, `client/reserver.*`, `client/mes-reservations.*`, `client/reservations-logement.*`, `client/voyageur.js`, `seed/reservations.js`, `scripts/terminer-reservations.js` | **Oumnia** | **Terminé** (voir section 8 et `docs/partie_oumnia.md`) |
 
 ## 2. Mise en route (une seule fois, par chaque membre)
