@@ -12,6 +12,7 @@ app.use('/api/recherche', require('./routes/recherche'));   // Yousra
 app.use('/api/logements', require('./routes/dispos'));      // Yousra (/:id/dispos)
 app.use('/api/hotes', require('./routes/hotes'));           // stub -> Nesrine
 app.use('/api', require('./routes/reservations'));          // Oumnia (/reservations, /voyageurs/:id/reservations, /logements/:id/reservations)
+app.use('/api', require('./routes/avis'));                  // Mariam (/avis, /logements/:id/avis)
 
 app.use('/api', (req, res) => res.status(404).json({ erreur: 'Route inconnue' }));
 
