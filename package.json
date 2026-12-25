@@ -12,6 +12,7 @@
     "nettoyer": "node scripts/nettoyer-dispos.js",
     "test": "node --test",
     "seed:reservations": "node seed/reservations.js",
+    "seed:avis": "node seed/avis.js",
     "terminer": "node scripts/terminer-reservations.js"
   },
   "dependencies": {
