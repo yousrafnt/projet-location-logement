@@ -57,6 +57,10 @@ npm start          # ou npm run dev (redémarre à chaque modification)
 ```
 Ouvrir http://localhost:3000.
 
+**Comptes (Safia)** : page `compte.html`, routes `/api/auth`. Ajouter `JWT_SECRET` dans `.env`. Comptes de test : `hote1@example.com` ou `voyageur1@example.com`, mot de passe `motdepasse123`.
+
+Route protégée : `router.post('/', require('../auth')('voyageur'), ...)`, puis `req.user.id` (nombre).
+
 ## 3. Travailler en équipe avec Git
 
 Une branche par personne et par fonctionnalité, jamais de commit direct sur `main` :

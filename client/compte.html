@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon compte</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="menu">
+    <strong>Location de logements</strong>
+    <a href="compte.html" aria-current="page">Mon compte</a>
+    <a href="recherche.html">Rechercher</a>
+    <a href="dispos.html">Mes disponibilités (hôte)</a>
+  </header>
+  <main>
+    <div id="message" class="msg" role="status"></div>
+    <form id="acces" class="panneau" hidden>
+      <h1>Connexion</h1>
+      <div class="grille">
+        <label>Je suis <select name="role"><option value="voyageur">voyageur</option><option value="hote">hôte</option></select></label>
+        <label>E-mail <input name="email" type="email" required></label>
+        <label>Mot de passe <input name="mot_de_passe" type="password" minlength="8" required></label>
+      </div>
+      <fieldset id="nouveau" class="grille" hidden disabled>
+        <label>Prénom <input name="prenom"  required></label>
+        <label>Nom <input name="nom"  required></label>
+        <label>Pseudo <input name="pseudo"  required></label>
+        <label id="naissance">Date de naissance <input name="date_naissance" type="date"></label>
+      </fieldset>
+      <div class="barre"><button id="valider">Se connecter</button><button type="button" id="basculer" class="secondaire">Créer un compte</button></div>
+    </form>
+    <form id="profil" class="panneau" hidden>
+      <h1>Mon profil</h1>
+      <div class="grille">
+        <label>Prénom <input name="prenom"  required></label>
+        <label>Nom <input name="nom"  required></label>
+        <label>Pseudo <input name="pseudo"  required></label>
+        <label>E-mail <input name="email" type="email" required></label>
+      </div>
+      <div class="barre"><button>Enregistrer</button><button type="button" id="sortir" class="secondaire">Se déconnecter</button></div>
+    </form>
+  </main>
+  <script src="app.js"></script>
+  <script src="compte.js"></script>
+</body>
+</html>

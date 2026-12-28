@@ -4,6 +4,7 @@
 // ATTENTION : vide les collections hotes et logements avant d'insérer.
 const { connecter, fermer } = require('../server/db');
 
+const bcrypt = require('bcryptjs');
 const N = Number(process.argv[2]) || 30;
 
 // Générateur pseudo-aléatoire reproductible : tout le monde obtient les mêmes données.
@@ -81,10 +82,11 @@ function logement(i, hotes) {
 
 async function main() {
   const db = await connecter();
+  const hash = await bcrypt.hash('motdepasse123', 10);
   const hotes = Array.from({ length: 10 }, (_, i) => ({
     _id: 12001 + i, nom: `Nom${i + 1}`, prenom: `Prenom${i + 1}`, pseudo: `hote${i + 1}`,
     email: `hote${i + 1}@example.com`, date_naissance: new Date(Date.UTC(1975 + i, 3, 2)),
-    mot_de_passe_hash: '$2b$10$FAUX_HASH_DE_TEST',
+    mot_de_passe_hash: hash,
   }));
   await db.collection('hotes').deleteMany({});
   await db.collection('logements').deleteMany({});
@@ -94,7 +96,13 @@ async function main() {
     for (let i = debut; i < Math.min(N, debut + 5000); i++) lot.push(logement(i, hotes));
     await db.collection('logements').insertMany(lot);
   }
-  console.log(`${hotes.length} hôtes et ${N} logements insérés.`);
+  // 20 voyageurs de test (relançable sans doublons)
+  for (let i = 1; i <= 20; i++) {
+    await db.collection('voyageurs').updateOne({ _id: 5000 + i }, { $setOnInsert: {
+      nom: 'Test', prenom: `Voyageur${i}`, pseudo: `voyageur${i}`, email: `voyageur${i}@example.com`,
+      mot_de_passe_hash: hash, date_inscription: new Date() } }, { upsert: true });
+  }
+  console.log(`20 voyageurs, ${hotes.length} hôtes et ${N} logements insérés.`);
 }
 
 main().catch((e) => { console.error(e); process.exitCode = 1; }).finally(fermer);

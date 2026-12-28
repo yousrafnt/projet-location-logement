@@ -1,22 +1,13 @@
 // Gestion des disponibilités côté hôte (Yousra)
-const selHote = document.getElementById('hote');
 const selLogement = document.getElementById('logement');
 const zoneListe = document.getElementById('liste');
 const zoneMessage = document.getElementById('message');
 let periodes = [];
 
-// En-tête provisoire : Safia remplacera par la session de connexion.
-const entetes = () => ({ 'x-id-hote': selHote.value });
 const urlDispos = () => `/api/logements/${selLogement.value}/dispos`;
 
-async function chargerHotes() {
-  const hotes = await api('/api/hotes');
-  selHote.replaceChildren(...hotes.map((h) => el('option', { value: h._id }, `${h.pseudo} (n°${h._id})`)));
-  await chargerLogements();
-}
-
 async function chargerLogements() {
-  const liste = await api(`/api/hotes/${selHote.value}/logements`);
+  const liste = await api(`/api/hotes/${sessionStorage.id}/logements`);
   selLogement.replaceChildren(...liste.map((l) => el('option', { value: l.id }, `${l.titre} (${l.ville})`)));
   if (liste.length) await chargerDispos();
   else { zoneListe.replaceChildren(el('p', { class: 'vide' }, 'Cet hôte n’a pas encore de logement.')); }
@@ -70,20 +61,18 @@ async function action(fn, succes) {
 }
 
 const enregistrer = (p, debut, fin) => action(
-  () => api(urlDispos(), { method: 'PUT', headers: entetes(),
-    body: JSON.stringify({ ancien_debut: p.date_debut, date_debut: debut, date_fin: fin }) }),
+  () => api(urlDispos(), { method: 'PUT', body: JSON.stringify({ ancien_debut: p.date_debut, date_debut: debut, date_fin: fin }) }),
   'Période modifiée.');
 
 const supprimer = (p) => action(
-  () => api(`${urlDispos()}?date_debut=${p.date_debut}&date_fin=${p.date_fin}`, { method: 'DELETE', headers: entetes() }),
+  () => api(`${urlDispos()}?date_debut=${p.date_debut}&date_fin=${p.date_fin}`, { method: 'DELETE' }),
   'Période supprimée.');
 
 document.getElementById('formAjout').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const f = ev.target;
   const ok = await action(
-    () => api(urlDispos(), { method: 'POST', headers: entetes(),
-      body: JSON.stringify({ date_debut: f.date_debut.value, date_fin: f.date_fin.value }) }),
+    () => api(urlDispos(), { method: 'POST',   body: JSON.stringify({ date_debut: f.date_debut.value, date_fin: f.date_fin.value }) }),
     'Période ajoutée. Les périodes qui se touchent ont été regroupées.');
   if (ok) f.reset();
 });
@@ -92,11 +81,12 @@ document.getElementById('formRetrait').addEventListener('submit', async (ev) => 
   ev.preventDefault();
   const f = ev.target;
   const ok = await action(
-    () => api(`${urlDispos()}?date_debut=${f.date_debut.value}&date_fin=${f.date_fin.value}`, { method: 'DELETE', headers: entetes() }),
+    () => api(`${urlDispos()}?date_debut=${f.date_debut.value}&date_fin=${f.date_fin.value}`, { method: 'DELETE' }),
     'Plage retirée des disponibilités.');
   if (ok) f.reset();
 });
 
-selHote.addEventListener('change', () => chargerLogements().catch((e) => afficherMessage(zoneMessage, e.message, 'erreur')));
 selLogement.addEventListener('change', () => chargerDispos().catch((e) => afficherMessage(zoneMessage, e.message, 'erreur')));
-chargerHotes().catch((e) => afficherMessage(zoneMessage, e.message, 'erreur'));
+
+if (sessionStorage.role !== 'hote') location.replace('compte.html');
+else chargerLogements().catch((e) => afficherMessage(zoneMessage, e.message, 'erreur'));

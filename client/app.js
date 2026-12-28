@@ -2,7 +2,11 @@
 async function api(url, options = {}) {
   const r = await fetch(url, {
     ...options,
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(sessionStorage.token ? { Authorization: 'Bearer ' + sessionStorage.token } : {}),
+      ...(options.headers || {}),
+    },
   });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.erreur || `Erreur ${r.status}`);

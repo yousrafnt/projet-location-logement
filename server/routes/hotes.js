@@ -6,14 +6,6 @@ const { db } = require('../db');
 
 const router = express.Router();
 
-router.get('/', async (req, res, next) => {
-  try {
-    const hotes = await db().collection('hotes')
-      .find({}, { projection: { pseudo: 1, prenom: 1, nom: 1 } }).sort({ _id: 1 }).toArray();
-    res.json(hotes);
-  } catch (e) { next(e); }
-});
-
 router.get('/:id/logements', async (req, res, next) => {
   try {
     const id = Number(req.params.id);

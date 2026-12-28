@@ -55,3 +55,6 @@ td.actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .accueil a { color: var(--lagon); }
 @media (max-width: 40rem) { .carte { grid-template-columns: 1fr; } .carte .prix { grid-column: 1; grid-row: auto; text-align: left; } }
 @media (prefers-reduced-motion: no-preference) { button { transition: background .15s; } }
+
+[hidden] { display: none !important; }
+fieldset.grille { border: 0; padding: 0; margin: 1rem 0 0; }
