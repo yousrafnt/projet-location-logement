@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Laisser un avis</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="menu">
+    <strong>Location de logements</strong>
+    <a href="recherche.html">Rechercher</a>
+    <a href="mes-reservations.html">Mes réservations</a>
+    <a href="avis.html">Avis</a>
+    <a href="dispos.html">Mes disponibilités (hôte)</a>
+    <a href="reservations-logement.html">Réservations reçues (hôte)</a>
+</header>
+<main>
+    <h1>Laisser un avis</h1>
+
+    <div id="bloc-formulaire-avis"></div>
+</main>
+<script src="app.js"></script>
+<script src="voyageur.js"></script>
+<script src="avis.js"></script>
+<script>
+    const id_reservation = new URLSearchParams(location.search).get('reservation');
+    monterFormulaireAvis(document.getElementById('bloc-formulaire-avis'), { id_reservation });
+</script>
+</body>
+</html>

@@ -21,7 +21,6 @@
         <label>N° du logement <input type="number" name="id" min="1" required></label>
         <div class="barre"><button type="submit">Voir les avis</button></div>
     </form>
-    <!-- Bloc construit par avis.js : Nesrine peut l'intégrer dans logement.html -->
     <div id="bloc-avis"></div>
 </main>
 <script src="app.js"></script>
@@ -31,7 +30,7 @@
     const id = new URLSearchParams(location.search).get('id');
     if (id) {
         document.querySelector('input[name=id]').value = id;
-        monterBlocAvis(document.getElementById('bloc-avis'), { id_logement: id });
+        monterListeAvis(document.getElementById('bloc-avis'), { id_logement: id });
     }
 </script>
 </body>

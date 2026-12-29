@@ -28,7 +28,9 @@ function ligne(r) {
     el('td', {}, badgeStatut(r.statut)),
     el('td', {}, r.annulable
       ? el('button', { class: 'danger', onclick: () => annuler(r) }, 'Annuler')
-      : ''));
+        : r.statut === 'terminee'
+            ? el('a', { href: `laisser-avis.html?reservation=${r.id}` }, 'Laisser un avis')
+            : ''));
 }
 
 async function annuler(r) {

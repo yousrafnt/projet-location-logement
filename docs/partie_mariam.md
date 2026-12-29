@@ -34,8 +34,9 @@ Les mêmes que le reste du projet : MongoDB Atlas, Node.js avec Express 4, drive
 |---|---|
 | `server/lib/avis.js` | Validation, calcul de la moyenne, ajout en transaction, liste des avis |
 | `server/routes/avis.js` | Routes de l'API (voir ci-dessous) |
-| `client/avis.js` | Bloc « Avis » (réutilisable dans la fiche logement de Nesrine) |
+| `client/avis.js` | Deux blocs réutilisables : `monterListeAvis()` et `monterFormulaireAvis()` |
 | `client/avis.html` | Page des avis d'un logement |
+| `client/laisser-avis.html` | Page du formulaire, ouverte depuis « Mes réservations » |
 | `seed/avis.js` | 35 avis de test |
 | `test/avis.test.js` | 11 tests automatiques |
 
@@ -70,13 +71,13 @@ Dans Atlas, Data Explorer, base `location` : 35 documents dans `avis`.
 |---|---|---|
 | Liste des avis | `avis.html?id=4020` | « ★ 4,6 (5 avis) », du plus récent au plus ancien |
 | Aucun avis | `avis.html?id=4006` | « Pas encore d'avis pour ce logement. » |
-| Séjour obligatoire | `avis.html?id=4002`, voyageur1 | « Aucun séjour terminé ici », bouton grisé |
-| Commentaire vide | `avis.html?id=4018`, voyageur6, 5 étoiles, un espace en commentaire | « Le commentaire est vide » |
-| Laisser un avis | Même page, 5 étoiles et un vrai commentaire | « Merci, votre avis est publié. », l'avis apparaît en tête |
-| Note mise à jour | Même page | La note passe de 4,0 (2 avis) à 4,3 (3 avis) |
-| Deuxième avis | Même séjour, envoyer un autre avis | « Vous avez déjà laissé un avis pour ce séjour », la note ne change pas |
-| Premier avis | `avis.html?id=4006`, voyageur18, 4 étoiles | « ★ 4,0 (1 avis) » |
-| Texte affiché tel quel | `avis.html?id=4019`, voyageur1, commentaire `<b>test</b>` | Les balises s'affichent comme du texte |
+| Séjour obligatoire | `laisser-avis.html`, voyageur2 | « Aucun séjour terminé », bouton grisé |
+| Ouvrir le formulaire | `mes-reservations.html`, voyageur6, « Laisser un avis » sur le séjour du 16/11/2026 | Le formulaire s'ouvre, ce séjour est déjà choisi |
+| Commentaire vide | Même page, 5 étoiles, un espace en commentaire | « Le commentaire est vide » |
+| Laisser un avis | Même page, 5 étoiles et un vrai commentaire | « Merci, votre avis est publié. » |
+| Deuxième avis | Même séjour, envoyer un autre avis | « Vous avez déjà laissé un avis pour ce séjour » |
+| Note mise à jour | `avis.html?id=4018` | La note est passée de 4,0 (2 avis) à 4,3 (3 avis), le nouvel avis est en tête |
+| Texte affiché tel quel | Voyageur1, séjour du 20/11/2026, commentaire `<b>test</b>`, puis `avis.html?id=4019` | Les balises s'affichent comme du texte |
 | Base de données | Data Explorer, logement 4018 | `nb_avis` vaut 3 |
 
 Pour remettre les données à zéro : `npm run seed`, puis `npm run seed:reservations`, puis `npm run seed:avis`.
@@ -88,4 +89,4 @@ Pour remettre les données à zéro : `npm run seed`, puis `npm run seed:reserva
 - **Tests** : la logique est vérifiée avec la fausse base en mémoire d'Oumnia. Le fonctionnement sur le vrai cluster Atlas reste à confirmer avec le guide ci-dessus.
 - **Snapshot du pseudo** : si un voyageur change de pseudo, ses anciens avis gardent l'ancien.
 - **Avis définitifs** : on ne peut ni modifier ni supprimer un avis. Il faudrait alors recalculer la moyenne.
-- **Fiche logement** : `avis.html` sert en attendant la fiche `logement.html` de Nesrine, qui pourra intégrer le bloc avec `monterBlocAvis()`.
+- **Fiche logement** : `avis.html` sert en attendant la fiche `logement.html` de Nesrine, qui pourra intégrer le bloc avec `monterListeAvis()`.

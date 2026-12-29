@@ -1,15 +1,34 @@
-// Bloc « Avis » (Mariam)
-// Utilisation dans n'importe quelle page (par exemple la fiche logement de Nesrine) :
-//   <div id="bloc-avis"></div>
+// Avis (Mariam) : deux blocs indépendants, à placer dans n'importe quelle page.
 //   <script src="app.js"></script><script src="voyageur.js"></script><script src="avis.js"></script>
-//   monterBlocAvis(document.getElementById('bloc-avis'), { id_logement: 4001 });
+//
+// 1. Note moyenne et 10 derniers avis (par exemple dans la fiche logement de Nesrine) :
+//      monterListeAvis(document.getElementById('bloc-avis'), { id_logement: 4001 });
+// 2. Formulaire « Laisser un avis » (id_reservation est facultatif : il choisit le séjour d'avance) :
+//      monterFormulaireAvis(document.getElementById('bloc-formulaire-avis'), { id_reservation });
 const etoiles = (n) => el('span', { class: 'note', role: 'img', 'aria-label': `${n} étoiles sur 5` },
     '★'.repeat(n) + '☆'.repeat(5 - n));
 
-function monterBlocAvis(conteneur, { id_logement }) {
+// ---------- Bloc 1 : la liste ----------
 
-    const resume = el('p', {});
-    const liste = el('div', { class: 'resultats' });
+async function monterListeAvis(conteneur, { id_logement }) {
+    const titre = el('h2', {}, 'Avis des voyageurs');
+    try {
+        const r = await api(`/api/logements/${id_logement}/avis`);
+        const resume = r.nb_avis === 0
+            ? el('p', {}, 'Pas encore d’avis pour ce logement.')
+            : el('p', {}, el('span', { class: 'note' }, `★ ${note(r.note_moyenne)}`), ` (${r.nb_avis} avis)`);
+        const liste = r.avis.map((a) => el('article', { class: 'panneau avis' },
+            el('p', {}, el('strong', {}, a.pseudo), ' ', etoiles(a.nb_etoiles), ' ', el('small', {}, dateFr(a.date))),
+            el('p', {}, a.commentaire)));
+        conteneur.replaceChildren(titre, resume, el('div', { class: 'resultats' }, liste));
+    } catch (e) {
+        conteneur.replaceChildren(titre, el('p', { class: 'msg erreur' }, e.message));
+    }
+}
+
+// ---------- Bloc 2 : le formulaire ----------
+
+function monterFormulaireAvis(conteneur, { id_reservation } = {}) {
     const choixVoyageur = el('select', {});
     const choixSejour = el('select', { required: true });
     const choixNote = el('select', { required: true },
@@ -27,38 +46,23 @@ function monterBlocAvis(conteneur, { id_logement }) {
             el('label', {}, 'Note', choixNote)),
         el('label', { style: 'margin-top:.75rem' }, 'Commentaire', commentaire),
         el('div', { class: 'barre' }, bouton));
+    conteneur.replaceChildren(form, message);
 
-    conteneur.replaceChildren(
-        el('h2', {}, 'Avis des voyageurs'), resume, liste,
-        el('h2', {}, 'Laisser un avis'), form, message);
-
-    //note moyenne et les 10 derniers avis
-    async function chargerAvis() {
-        const r = await api(`/api/logements/${id_logement}/avis`);
-        if (r.nb_avis === 0) {
-            resume.replaceChildren('Pas encore d’avis pour ce logement.');
-        } else {
-            resume.replaceChildren(el('span', { class: 'note' }, `★ ${note(r.note_moyenne)}`), ` (${r.nb_avis} avis)`);
-        }
-        liste.replaceChildren(...r.avis.map((a) => el('article', { class: 'panneau avis' },
-            el('p', {}, el('strong', {}, a.pseudo), ' ', etoiles(a.nb_etoiles), ' ', el('small', {}, dateFr(a.date))),
-            el('p', {}, a.commentaire))));
-    }
-
-    //proposer seulement les séjours terminés de ce voyageur dans ce logement
+    // Proposer seulement les séjours terminés de ce voyageur
     async function chargerSejours() {
         const voyageur = choixVoyageur.value;
         if (!voyageur) return;
         const reservations = await api(`/api/voyageurs/${voyageur}/reservations`, { headers: enteteVoyageur(choixVoyageur) });
         if (voyageur !== choixVoyageur.value) return; // un autre voyageur a été choisi entre-temps
-        const sejours = reservations.filter((r) => r.statut === 'terminee' && r.id_logement === Number(id_logement));
+        const sejours = reservations.filter((r) => r.statut === 'terminee');
         choixSejour.replaceChildren(...(sejours.length === 0
-            ? [el('option', { value: '' }, 'Aucun séjour terminé ici')]
-            : sejours.map((r) => el('option', { value: r.id }, `Du ${dateFr(r.date_debut)} au ${dateFr(r.date_fin)}`))));
+            ? [el('option', { value: '' }, 'Aucun séjour terminé')]
+            : sejours.map((r) => el('option', { value: r.id }, `${r.logement.titre}, du ${dateFr(r.date_debut)} au ${dateFr(r.date_fin)}`))));
+        if (sejours.some((r) => r.id === id_reservation)) choixSejour.value = id_reservation;
         bouton.disabled = sejours.length === 0;
     }
 
-    //envoyer l'avis, recharger la note et la liste
+    // Envoyer l'avis
     form.addEventListener('submit', async (ev) => {
         ev.preventDefault();
         bouton.disabled = true;
@@ -73,7 +77,6 @@ function monterBlocAvis(conteneur, { id_logement }) {
             choixNote.value = '';
             commentaire.value = '';
             afficherMessage(message, 'Merci, votre avis est publié.', 'ok');
-            await chargerAvis();
         } catch (e) {
             erreur(e);
         } finally {
@@ -81,7 +84,6 @@ function monterBlocAvis(conteneur, { id_logement }) {
         }
     });
 
-    chargerAvis().catch(erreur);
     remplirChoixVoyageur(choixVoyageur, () => { afficherMessage(message, ''); chargerSejours().catch(erreur); })
         .then(chargerSejours)
         .catch(erreur);
