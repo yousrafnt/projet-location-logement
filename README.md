@@ -57,6 +57,10 @@ npm start          # ou npm run dev (redémarre à chaque modification)
 ```
 Ouvrir http://localhost:3000.
 
+**Comptes (Safia)** : page `compte.html`, routes `/api/auth`. Ajouter `JWT_SECRET` dans `.env`. Comptes de test : `hote1@example.com` ou `voyageur1@example.com`, mot de passe `motdepasse123`.
+
+Route protégée : `router.post('/', require('../auth')('voyageur'), ...)`, puis `req.user.id` (nombre).
+
 ## 3. Travailler en équipe avec Git
 
 Une branche par personne et par fonctionnalité, jamais de commit direct sur `main` :
@@ -127,7 +131,7 @@ npm run seed              # revenir aux 30 logements pour la démo de l'interfac
 ## 8. Réservations (Oumnia)
 
 ```bash
-npm run seed && npm run seed:reservations   # 20 voyageurs (n°101-120) + 60 réservations
+npm run seed && npm run seed:reservations   # 60 réservations pour les voyageurs de test n°5001-5020
 npm run terminer                            # passe les séjours finis en « terminee » (avis de Mariam)
 ```
 
@@ -146,6 +150,6 @@ npm run terminer                            # passe les séjours finis en « ter
 
 **Mariam** : un avis n'est possible que si `reservations.statut === "terminee"` et `id_voyageur` correspond.
 
-**Safia** : remplacer les en-têtes provisoires `x-id-voyageur` / `x-id-hote` par la session, et le stub `GET /api/voyageurs` par vos routes.
+**Connexion** : les routes utilisent `server/auth.js` (Safia). Réserver, annuler et « mes réservations » demandent un compte voyageur (`voyageur1@example.com`), la vue des réservations reçues un compte hôte (`hote1@example.com`), mot de passe `motdepasse123`.
 
 Les transactions demandent un *replica set* : c'est le cas sur Atlas (même M0), pas sur un MongoDB local lancé seul.

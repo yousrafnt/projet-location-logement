@@ -38,7 +38,8 @@ Les mêmes que le reste du projet : MongoDB Atlas, Node.js avec Express 4, drive
 | `client/reserver.html` et `.js` | Bloc « Réserver » (réutilisable dans la fiche logement de Nesrine) |
 | `client/mes-reservations.html` et `.js` | Mes réservations, bouton Annuler |
 | `client/reservations-logement.html` et `.js` | Réservations reçues par un logement (hôte) |
-| `client/voyageur.js` | Choix provisoire du voyageur, badges de statut |
+| `client/voyageur.js` | Utilisateur connecté, badges de statut |
+| `client/reservations.css` | Styles des pages de réservation |
 | `seed/reservations.js` | 20 voyageurs et 60 réservations de test |
 | `scripts/terminer-reservations.js` | Passe les séjours finis en `terminee` |
 | `test/reservations.test.js`, `test/fausse-base.js` | 16 tests automatiques, avec une fausse base en mémoire |
@@ -48,49 +49,52 @@ Routes :
 | Méthode et chemin | Rôle |
 |---|---|
 | `GET /api/reservations/devis?id_logement=&date_debut=&date_fin=&nb_voyageurs=` | Prix, disponibilité, capacité |
-| `POST /api/reservations` | Réserver (en-tête `x-id-voyageur`) |
-| `PATCH /api/reservations/:id/annuler` | Annuler (en-tête `x-id-voyageur`) |
-| `GET /api/voyageurs/:id/reservations` | Mes réservations |
-| `GET /api/logements/:id/reservations?periode=a_venir\|toutes` | Réservations d'un logement (en-tête `x-id-hote`) |
+| `POST /api/reservations` | Réserver (voyageur connecté) |
+| `PATCH /api/reservations/:id/annuler` | Annuler (voyageur connecté, sa réservation uniquement) |
+| `GET /api/voyageurs/:id/reservations` | Mes réservations (voyageur connecté) |
+| `GET /api/logements/:id/reservations?periode=a_venir\|toutes` | Réservations d'un logement (hôte connecté, ses logements) |
 
 ## 4. Mise en route
 
 ```bash
 npm install
-npm test                                     # 35 tests réussis (19 de Yousra + 16)
-npm run seed && npm run seed:reservations    # « 20 voyageurs vérifiés, 45 séjours passés et ... séjours à venir insérés. »
+npm test                                     # tous les tests réussis
+npm run seed && npm run seed:reservations    # « 20 voyageurs utilisés, 45 séjours passés et ... séjours à venir insérés. »
 npm run indexes
 npm start
 ```
 
-Dans Atlas, Data Explorer, base `location` : 20 documents dans `voyageurs`, une soixantaine dans `reservations`.
+Dans Atlas, Data Explorer, base `location` : une soixantaine de documents dans `reservations`.
+
+`.env` doit contenir `JWT_SECRET` (connexion de Safia). Comptes de test, mot de passe `motdepasse123` : `voyageur1@example.com` à `voyageur20@example.com`, et `hote1@example.com` à `hote10@example.com`. Le logement 4001 appartient à `hote1`.
 
 `npm run seed:reservations` doit toujours être lancé **après** `npm run seed`, qui remet les disponibilités des logements à zéro.
 
 ## 5. Comment tester
 
-Les dates ci-dessous sont dans la deuxième période du logement 4001 (10 au 20 janvier 2027). Si la démo a lieu après le 12 janvier, choisir des dates à venir dans une période affichée par `dispos.html`.
+Commencer par se connecter sur `compte.html` comme voyageur (`voyageur1@example.com`). Les dates ci-dessous sont dans la deuxième période du logement 4001 (10 au 20 janvier 2027). Si la démo a lieu après le 12 janvier, choisir des dates à venir dans une période affichée par `dispos.html`.
 
 | Test | Saisie | Résultat attendu |
 |---|---|---|
 | Prix | `reserver.html?id=4001&debut=2027-01-12&fin=2027-01-15&voyageurs=2` | « tarif × 3 nuits = total », bouton Réserver actif |
 | Réserver | Clic sur Réserver | « Réservation confirmée… » avec lien vers Mes réservations |
-| Dates découpées | `dispos.html`, hôte de 4001, logement 4001 | La période de janvier devient 10 → 12 et 15 → 20 |
+| Dates découpées | Se connecter comme `hote1@example.com`, `dispos.html`, logement 4001 | La période de janvier devient 10 → 12 et 15 → 20 |
 | Recherche (Yousra) | Recherche du 12 au 15 janvier | Le logement 4001 n'apparaît plus |
 | Double réservation | Même logement, du 13 au 14 janvier | « Ce logement n'est pas disponible sur ces dates », bouton grisé |
 | Capacité | Voyageurs au-dessus du maximum | « Ce logement accueille au plus N voyageurs » |
 | Date passée | Arrivée avant aujourd'hui | « La date d'arrivée est déjà passée » |
-| Mes réservations | `mes-reservations.html`, même voyageur | Le séjour en tête, statut Confirmée, bouton Annuler |
+| Mes réservations | `mes-reservations.html`, connectée comme voyageur1 | Le séjour en tête, statut Confirmée, bouton Annuler |
 | Annuler | Clic sur Annuler, confirmer | Statut Annulée ; dans `dispos.html` la période redevient 10 → 20 janvier |
-| Séjours passés | Un autre voyageur (voyageur1 à 20) | Séjours de septembre à novembre en Terminée ou Annulée, sans bouton Annuler |
-| Vue hôte | `reservations-logement.html`, choisir un hôte puis un logement de 4009 à 4030 | Séjours à venir ; « Toutes les réservations » ajoute l'historique |
-| Droits | `GET /api/logements/4001/reservations` avec `x-id-hote` d'un autre hôte | « Logement introuvable (ou il ne vous appartient pas) » |
+| Séjours passés | Se connecter avec un autre voyageur (voyageur2 à voyageur20) | Séjours de septembre à novembre en Terminée ou Annulée, sans bouton Annuler |
+| Vue hôte | Connectée comme hôte, `reservations-logement.html`, choisir un logement de 4009 à 4030 | Séjours à venir ; « Toutes les réservations » ajoute l'historique |
+| Sans connexion | `mes-reservations.html` sans être connectée | « Connectez-vous avec un compte voyageur » et lien vers Mon compte |
+| Droits | Connectée comme `hote2@example.com`, appel de `/api/logements/4001/reservations` (logement de hote1) | « Logement introuvable (ou il ne vous appartient pas) » |
 
 Pour remettre les données à zéro : `npm run seed && npm run seed:reservations`.
 
 ## 6. Limites à connaître pour l'oral
 
-- **Identification provisoire** : les en-têtes `x-id-voyageur` et `x-id-hote` remplacent la connexion en attendant celle de Safia. `GET /api/voyageurs` est un stub.
+- **Connexion** : les routes réservées passent par la connexion de Safia (`server/auth.js`). Le devis (prix et disponibilité) reste public.
 - **Transactions** : elles demandent un *replica set*. C'est le cas sur Atlas, même en M0, mais pas sur un MongoDB local lancé seul.
 - **Tests** : la logique et les routes sont vérifiées avec une fausse base en mémoire, qui simule aussi le « tout ou rien » des transactions. Le fonctionnement sur le vrai cluster Atlas reste à confirmer avec le guide ci-dessus.
 - **Statut terminé** : il est calculé à l'affichage, et écrit en base par `npm run terminer`. En production, ce script tournerait une fois par jour.

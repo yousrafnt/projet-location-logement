@@ -1,7 +1,6 @@
 // Données de test des réservations (Oumnia).
-// À lancer APRÈS npm run seed (qui remet les logements et leurs disponibilités à zéro) :
+// À lancer APRÈS npm run seed (Yousra et Safia : logements, hôtes et les 20 voyageurs de test n°5001 à 5020) :
 //     npm run seed && npm run seed:reservations
-// - ajoute 20 voyageurs (n°101 à 120) s'ils n'existent pas déjà ;
 // - VIDE la collection reservations puis insère :
 //     * 45 séjours passés (septembre à novembre 2026) : 40 terminés, 5 annulés ;
 //     * une quinzaine de séjours à venir, créés avec la vraie fonction de réservation
@@ -29,14 +28,10 @@ const jour = (iso, plus = 0) => new Date(Date.parse(iso + 'T00:00:00Z') + plus *
 async function main() {
   const db = await connecter();
 
-  const voyageurs = Array.from({ length: 20 }, (_, i) => ({
-    _id: 101 + i, nom: `Voyageur${i + 1}`, prenom: `Prenom${i + 1}`, pseudo: `voyageur${i + 1}`,
-    email: `voyageur${i + 1}@example.com`, mot_de_passe_hash: '$2b$10$FAUX_HASH_DE_TEST',
-    date_inscription: jour('2025-01-01', i * 7),
-  }));
-  for (const v of voyageurs) {
-    await db.collection('voyageurs').updateOne({ _id: v._id }, { $setOnInsert: v }, { upsert: true });
-  }
+  // Les 20 voyageurs de test créés par npm run seed (Safia), mot de passe motdepasse123
+  const voyageurs = await db.collection('voyageurs')
+    .find({ _id: { $gte: 5001, $lte: 5020 } }, { projection: { pseudo: 1 } }).sort({ _id: 1 }).toArray();
+  if (voyageurs.length === 0) throw new Error('Aucun voyageur de test : lancez d’abord npm run seed');
 
   const logements = await db.collection('logements')
     .find({ _id: { $gte: 4001, $lte: 4030 } }).sort({ _id: 1 }).toArray();
@@ -86,7 +81,7 @@ async function main() {
     aVenir += 1;
   }
 
-  console.log(`${voyageurs.length} voyageurs vérifiés, ${passees.length} séjours passés et ${aVenir} séjours à venir insérés.`);
+  console.log(`${voyageurs.length} voyageurs utilisés, ${passees.length} séjours passés et ${aVenir} séjours à venir insérés.`);
 }
 
 main().catch((e) => { console.error(e); process.exitCode = 1; }).finally(fermer);
