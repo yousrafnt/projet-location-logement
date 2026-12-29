@@ -8,7 +8,8 @@ function monterBlocReservation(conteneur, init = {}) {
   const champDebut = el('input', { type: 'date', name: 'date_debut', required: true, value: init.debut ?? '' });
   const champFin = el('input', { type: 'date', name: 'date_fin', required: true, value: init.fin ?? '' });
   const champVoyageurs = el('input', { type: 'number', name: 'nb_voyageurs', min: '1', max: '50', required: true, value: init.voyageurs ?? '2' });
-  const choixVoyageur = el('select', { name: 'voyageur' });
+  const voyageur = estConnecte('voyageur');
+  const qui = el('p', { class: 'infos qui' });
   const resume = el('div', { class: 'resume-reservation' });
   const bouton = el('button', { type: 'submit', disabled: true }, 'Réserver');
   const message = el('div', { class: 'msg', role: 'status', 'aria-live': 'polite' });
@@ -18,12 +19,12 @@ function monterBlocReservation(conteneur, init = {}) {
 
   const form = el('form', { class: 'panneau' },
     el('div', { class: 'grille' },
-      el('label', {}, 'Voyageur (provisoire, remplacé par la connexion)', choixVoyageur),
       ...(ligneLogement ? [ligneLogement] : []),
       el('label', {}, 'Arrivée', champDebut),
       el('label', {}, 'Départ', champFin),
       el('label', {}, 'Voyageurs', champVoyageurs)),
     resume,
+    qui,
     el('div', { class: 'barre' }, bouton));
   conteneur.replaceChildren(form, message);
 
@@ -52,7 +53,7 @@ function monterBlocReservation(conteneur, init = {}) {
       if (!d.disponible) lignes.push(el('p', { class: 'msg erreur' }, 'Ce logement n’est pas disponible sur ces dates.'));
       if (!d.capacite_ok) lignes.push(el('p', { class: 'msg erreur' }, `Ce logement accueille au plus ${d.nb_voyageurs_max} voyageurs.`));
       resume.replaceChildren(...lignes);
-      bouton.disabled = !(d.disponible && d.capacite_ok && choixVoyageur.value);
+      bouton.disabled = !(d.disponible && d.capacite_ok && voyageur);
     } catch (e) {
       if (n !== numeroDevis) return;
       resume.replaceChildren();
@@ -67,7 +68,6 @@ function monterBlocReservation(conteneur, init = {}) {
     try {
       const r = await api('/api/reservations', {
         method: 'POST',
-        headers: enteteVoyageur(choixVoyageur),
         body: JSON.stringify(Object.fromEntries(demande())),
       });
       message.replaceChildren(
@@ -83,7 +83,13 @@ function monterBlocReservation(conteneur, init = {}) {
   });
 
   for (const c of [champLogement, champDebut, champFin, champVoyageurs]) c.addEventListener('change', () => calculer());
-  remplirChoixVoyageur(choixVoyageur, () => calculer())
-    .then(() => calculer())
-    .catch((e) => afficherMessage(message, e.message, 'erreur'));
+  // Le prix s'affiche pour tout le monde ; réserver demande d'être connecté comme voyageur.
+  if (voyageur) {
+    api('/api/auth/moi')
+      .then((moi) => qui.replaceChildren(`Réservation au nom de ${moi.pseudo}.`))
+      .catch(() => {});
+  } else {
+    qui.replaceChildren('Pour réserver, ', el('a', { href: 'compte.html' }, 'connectez-vous avec un compte voyageur'), '.');
+  }
+  calculer();
 }

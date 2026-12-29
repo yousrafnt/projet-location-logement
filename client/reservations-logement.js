@@ -1,27 +1,19 @@
-// Réservations d'un logement, côté hôte (Oumnia)
-const selHote = document.getElementById('hote');
+// Réservations d'un logement, côté hôte connecté (Oumnia)
 const selLogement = document.getElementById('logement');
 const selPeriode = document.getElementById('periode');
 const zoneListe = document.getElementById('liste');
 const zoneMessage = document.getElementById('message');
 
-async function chargerHotes() {
-  const hotes = await api('/api/hotes');
-  selHote.replaceChildren(...hotes.map((h) => el('option', { value: h._id }, `${h.pseudo} (n°${h._id})`)));
-  await chargerLogements();
-}
-
 async function chargerLogements() {
-  const liste = await api(`/api/hotes/${selHote.value}/logements`);
+  const liste = await api(`/api/hotes/${idConnecte()}/logements`);
   selLogement.replaceChildren(...liste.map((l) => el('option', { value: l.id }, `${l.titre} (${l.ville})`)));
   if (liste.length) await chargerReservations();
-  else zoneListe.replaceChildren(el('p', { class: 'vide' }, 'Cet hôte n’a pas encore de logement.'));
+  else zoneListe.replaceChildren(el('p', { class: 'vide' }, 'Vous n’avez pas encore de logement.'));
 }
 
 async function chargerReservations() {
   afficherMessage(zoneMessage, '');
-  const data = await api(`/api/logements/${selLogement.value}/reservations?periode=${selPeriode.value}`,
-    { headers: { 'x-id-hote': selHote.value } });
+  const data = await api(`/api/logements/${selLogement.value}/reservations?periode=${selPeriode.value}`);
   if (data.reservations.length === 0) {
     zoneListe.replaceChildren(el('p', { class: 'vide' },
       data.periode === 'a_venir' ? 'Aucun séjour à venir pour ce logement.' : 'Ce logement n’a encore jamais été réservé.'));
@@ -44,7 +36,11 @@ async function chargerReservations() {
 }
 
 const erreur = (e) => afficherMessage(zoneMessage, e.message, 'erreur');
-selHote.addEventListener('change', () => chargerLogements().catch(erreur));
-selLogement.addEventListener('change', () => chargerReservations().catch(erreur));
-selPeriode.addEventListener('change', () => chargerReservations().catch(erreur));
-chargerHotes().catch(erreur);
+if (estConnecte('hote')) {
+  selLogement.addEventListener('change', () => chargerReservations().catch(erreur));
+  selPeriode.addEventListener('change', () => chargerReservations().catch(erreur));
+  chargerLogements().catch(erreur);
+} else {
+  document.querySelector('.panneau').hidden = true;
+  demanderConnexion(zoneListe, 'hote');
+}

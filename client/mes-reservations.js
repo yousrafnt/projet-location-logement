@@ -1,11 +1,9 @@
-// « Mes réservations » côté voyageur, avec annulation (Oumnia)
-const selVoyageur = document.getElementById('voyageur');
+// « Mes réservations » du voyageur connecté, avec annulation (Oumnia)
 const zoneListe = document.getElementById('liste');
 const zoneMessage = document.getElementById('message');
 
 async function charger() {
-  if (!selVoyageur.value) return;
-  const liste = await api(`/api/voyageurs/${selVoyageur.value}/reservations`, { headers: enteteVoyageur(selVoyageur) });
+  const liste = await api(`/api/voyageurs/${idConnecte()}/reservations`);
   if (liste.length === 0) {
     zoneListe.replaceChildren(el('p', { class: 'vide' },
       'Aucune réservation pour le moment. ', el('a', { href: 'recherche.html' }, 'Rechercher un logement')));
@@ -26,16 +24,14 @@ function ligne(r) {
     el('td', {}, r.nb_voyageurs),
     el('td', {}, euros(r.montant_total)),
     el('td', {}, badgeStatut(r.statut)),
-    el('td', {}, r.annulable
-      ? el('button', { class: 'danger', onclick: () => annuler(r) }, 'Annuler')
-      : ''));
+    el('td', {}, r.annulable ? el('button', { class: 'danger', onclick: () => annuler(r) }, 'Annuler') : ''));
 }
 
 async function annuler(r) {
   const ok = confirm(`Annuler le séjour « ${r.logement.titre} » du ${dateFr(r.date_debut)} au ${dateFr(r.date_fin)} ?\nLes dates seront rendues au logement.`);
   if (!ok) return;
   try {
-    await api(`/api/reservations/${r.id}/annuler`, { method: 'PATCH', headers: enteteVoyageur(selVoyageur) });
+    await api(`/api/reservations/${r.id}/annuler`, { method: 'PATCH' });
     afficherMessage(zoneMessage, 'Réservation annulée. Les dates sont de nouveau disponibles pour ce logement.', 'ok');
     await charger();
   } catch (e) {
@@ -43,7 +39,5 @@ async function annuler(r) {
   }
 }
 
-const erreur = (e) => afficherMessage(zoneMessage, e.message, 'erreur');
-remplirChoixVoyageur(selVoyageur, () => { afficherMessage(zoneMessage, ''); charger().catch(erreur); })
-  .then(charger)
-  .catch(erreur);
+if (estConnecte('voyageur')) charger().catch((e) => afficherMessage(zoneMessage, e.message, 'erreur'));
+else demanderConnexion(zoneListe, 'voyageur');
